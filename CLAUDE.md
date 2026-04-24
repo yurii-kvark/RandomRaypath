@@ -13,16 +13,19 @@ so don't leave personal or sensitive information in .md files.
 
 Key constraints: C++23, `-fno-exceptions -fno-rtti`, use `glm::` types not `std` integer types.
 
-User defined instruction are located in `.claude/instructions`.
 `mcp_raypath` folder contains mcp_raypath source code.
 Project has Obsidian folder for human notes and management `raypath_vault`, do not edit it.
 
-## Available MCP usage
+## Available MCP and tools usage
 
-Do not compile or run the application directly, use mcp_raypath for application build and runtime test.
+Do not compile or run the application directly, use mcp_raypath for application build and runtime test. `mcp_logs` contains related logs.
 
-Git MCP is granted, Use Git only to get history.
+Use Git only to get history.
 
 Enable Human-In-The-Loop inside the CLI if you need clarification, questions or asked from prompt.
 
 Enable WebSearch if you need updated documentation.
+
+## Skills update
+
+If you messed up and found a way to fix it, create/add to according md skill file information of proper usage. In this way you will never do this mistake again.
