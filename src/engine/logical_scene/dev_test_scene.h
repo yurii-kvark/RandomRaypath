@@ -4,6 +4,7 @@
 #include "engine/logical_system/logical_2d_world_view.h"
 #include "engine/logical_system/logical_crate_sim.h"
 #include "engine/logical_system/logical_text_line.h"
+#include "engine/logical_system/logical_texture_test.h"
 #include "graphics/rhi/pipeline/impl/glyph_pipeline.h"
 #include "graphics/rhi/pipeline/impl/rainbow_rect_pipeline.h"
 #include "graphics/rhi/pipeline/impl/solid_rect_pipeline.h"
@@ -48,6 +49,8 @@ public:
         logical_text_line_handler new_line_1 = nullptr;
         logical_text_line_handler new_line_2 = nullptr;
         logical_text_line_handler new_line_3 = nullptr;
+
+        logical_texture_test texture_test_system;
 };
 
 };

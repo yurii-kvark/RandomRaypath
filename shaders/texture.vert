@@ -1,0 +1,47 @@
+#version 450
+layout(location = 0) in vec2 inPos;
+layout(location = 1) in vec2 inUV;
+
+layout(location = 0) out vec2 vUV;
+
+layout(set = 0, binding = 0) uniform pipe_frame_ubo {
+    int time_ms;
+    int _pad0;
+    int _pad1;
+    int _pad2;
+    vec4 camera_transform_ndc; // x_px, y_px, scale, 1.0
+} pipe_frame;
+
+struct pipe2d_draw_obj_ssbo {
+    vec4 transform_ndc; // x_ndc, y_ndc, wFactor, hFactor
+    vec4 uv_rect;       // u0, v0, u1, v1 sub-region in texture UV
+    vec4 color;
+    uint space_basis;
+    uint _pad0;
+    uint _pad1;
+    uint _pad2;
+};
+
+layout(std430, set = 0, binding = 1) readonly buffer pipe2d_draw_obj_ssbos {
+    pipe2d_draw_obj_ssbo objs[];
+} ssbo;
+
+void main() {
+    pipe2d_draw_obj_ssbo obj = ssbo.objs[gl_InstanceIndex];
+
+    vec2 pos = obj.transform_ndc.xy;
+    vec2 scl = obj.transform_ndc.zw;
+
+    if (obj.space_basis == 1u) { // world basis
+        vec2 camPos = pipe_frame.camera_transform_ndc.xy;
+        float camScale = pipe_frame.camera_transform_ndc.z;
+
+        pos = (pos - camPos) * camScale;
+        scl = scl * camScale;
+    }
+
+    gl_Position = vec4(pos + inPos * scl, 0.0, 1.0);
+
+    // Remap vertex UV [0,1] into texture sub-region [uv_rect.xy .. uv_rect.zw]
+    vUV = mix(obj.uv_rect.xy, obj.uv_rect.zw, inUV);
+}

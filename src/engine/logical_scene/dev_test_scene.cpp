@@ -22,6 +22,12 @@ ray_error dev_test_scene::init(window& win, pipeline_manager& pipe) {
                 return init_error;
         }
 
+        ray_error texture_test_error = texture_test_system.init(win, pipe);
+        if (texture_test_error) {
+                return texture_test_error;
+        }
+        world_processor.register_pipeline(texture_test_system.get_pipeline());
+
         pipeline_handle<rainbow_rect_pipeline> rainbow_pipeline = pipe.create_pipeline<rainbow_rect_pipeline>(ray_pipeline_order::world_obj + 1);
         pipeline_handle<solid_rect_pipeline> rect_pipeline = pipe.create_pipeline<solid_rect_pipeline>(ray_pipeline_order::world_obj + 4);
         pipeline_handle<glyph_pipeline> text_pipeline = pipe.create_pipeline<glyph_pipeline>(ray_pipeline_order::world_obj + 3);
@@ -261,6 +267,8 @@ void dev_test_scene::cleanup(window& win, pipeline_manager& pipe) {
         base_scene::cleanup(win, pipe);
 
         text_line_manager.destroy(pipe);
+
+        texture_test_system.destroy(win, pipe);
 
         for (auto p : lifetime_pipelines) {
                 pipe.destroy_pipeline(p);
