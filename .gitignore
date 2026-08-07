@@ -50,4 +50,7 @@
 
 *.spv
 .obsidian
+
 /mcp_raypath/mcp_logs
+
+.mcp.json

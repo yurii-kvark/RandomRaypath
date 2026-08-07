@@ -6,5 +6,8 @@
       "mcp__mcp_raycast__*",
       "Bash(xargs grep *)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "clion"
+  ]
 }
