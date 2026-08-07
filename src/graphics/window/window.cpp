@@ -105,11 +105,11 @@ bool window::draw_window(bool& out_valid_view) {
         }
 
         {
-                int width, height = 0;
+                int width = 0, height = 0;
                 glfwGetFramebufferSize(gl_win.get(), &width, &height);
 
                 if (width == 0 || height == 0) {
-                        glfwWaitEvents();
+                        glfwWaitEventsTimeout(0.05);
                         return true;
                 }
         }

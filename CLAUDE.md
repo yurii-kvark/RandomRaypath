@@ -26,6 +26,18 @@ Enable Human-In-The-Loop inside the CLI if you need clarification, questions or 
 
 Enable WebSearch if you need updated documentation.
 
+## Code Commenting Rules
+
+Main rule: the code should explain itself, not commenting. Avoid comments where it is possible.
+
+Do comments only that help agents to navigate, not for humans.
+
+Avoid non-abstract comments with exact config numbers, design references or other specific marks that could be changed in the future without changing the code.
+
+Avoid commenting obvious or default approaches in GameDev/Graphic/C++ ecosystem.
+
+Avoid default class or function describing / tool tipping. Developers are aware about the functionality and internal code of the project code.
+
 ## Skills update
 
 If you messed up and found a way to fix it, create/add to according md skill file information of proper usage. In this way you will never do this mistake again.
