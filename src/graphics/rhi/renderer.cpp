@@ -11,6 +11,7 @@
 #include <fstream>
 #include <chrono>
 #include <set>
+#include <string_view>
 
 
 using namespace ray;
@@ -474,6 +475,17 @@ void renderer::destroy_surface(){
 }
 
 
+static std::string_view present_mode_name(VkPresentModeKHR mode) {
+        switch (mode) {
+                case VK_PRESENT_MODE_IMMEDIATE_KHR: return "IMMEDIATE (vsync off)";
+                case VK_PRESENT_MODE_MAILBOX_KHR: return "MAILBOX (vsync off, tear-free)";
+                case VK_PRESENT_MODE_FIFO_KHR: return "FIFO (vsync on, capped to refresh rate)";
+                case VK_PRESENT_MODE_FIFO_RELAXED_KHR: return "FIFO_RELAXED (vsync on)";
+                default: return "unknown";
+        }
+}
+
+
 bool renderer::create_swapchain() {
         if (gl_window.expired()) {
                 return create_offscreen_images();
@@ -518,11 +530,17 @@ bool renderer::create_swapchain() {
                 }
         }
 
+        // Uncapped frame rate: IMMEDIATE never blocks on vblank (may tear), MAILBOX is the
+        // tear-free fallback, FIFO is the vsync-locked last resort mandated to always exist.
         VkPresentModeKHR chosen_present = VK_PRESENT_MODE_FIFO_KHR;
         for (auto mode : present_modes) {
-                if (mode == VK_PRESENT_MODE_MAILBOX_KHR) {
+                if (mode == VK_PRESENT_MODE_IMMEDIATE_KHR) {
                         chosen_present = mode;
                         break;
+                }
+
+                if (mode == VK_PRESENT_MODE_MAILBOX_KHR) {
+                        chosen_present = mode;
                 }
         }
 
@@ -545,6 +563,13 @@ bool renderer::create_swapchain() {
         }
 
         uint32_t imageCount = caps.minImageCount + 1;
+
+        // MAILBOX/IMMEDIATE only stay non-blocking with a spare image: with 2 images the
+        // acquire still parks until scanout finishes and the frame rate collapses to refresh rate.
+        if (chosen_present != VK_PRESENT_MODE_FIFO_KHR) {
+                imageCount = std::max(imageCount, 3u);
+        }
+
         if (caps.maxImageCount > 0 && imageCount > caps.maxImageCount) {
                 imageCount = caps.maxImageCount;
         }
@@ -592,6 +617,10 @@ bool renderer::create_swapchain() {
         swapchain_extent = extent;
 
         vkGetSwapchainImagesKHR(device, swapchain, &swapchain_image_count, nullptr);
+
+        ray_log(e_log_type::info, "renderer: swapchain present mode {}, {} images (requested {}), extent {}x{}",
+                present_mode_name(chosen_present), swapchain_image_count, imageCount, extent.width, extent.height);
+
         assert(swapchain_images.empty());
         swapchain_images.resize(swapchain_image_count, {VK_NULL_HANDLE});
         vkGetSwapchainImagesKHR(device, swapchain, &swapchain_image_count, swapchain_images.data());
