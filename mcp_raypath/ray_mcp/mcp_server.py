@@ -32,6 +32,20 @@ class FcommandResponse(TypedDict):
     answer: str   # JSON payload; empty string on non-ok status
     has_more: bool
 
+def _find_glslang_validator() -> str:
+    """ Resolve glslangValidator inside VULKAN_SDK for the current platform.
+        Falls back to the bare name, letting CMake find_program() take it from PATH. """
+
+    vulkan_sdk = os.environ.get("VULKAN_SDK", "")
+    if vulkan_sdk:
+        parts = ("Bin", "glslangValidator.exe") if sys.platform == "win32" else ("bin", "glslangValidator")
+        candidate = Path(vulkan_sdk).joinpath(*parts)
+        if candidate.is_file():
+            return str(candidate)
+
+    return "glslangValidator"
+
+
 class RaypathMCPServer:
     """ MCP server exposing raypath tools.
         The testing api consists of 2 components:
@@ -183,8 +197,7 @@ class RaypathMCPServer:
                 pass
             self._app_process = None
 
-        vulkan_sdk = os.environ.get("VULKAN_SDK", "")
-        glslang = f"{vulkan_sdk}/Bin/glslangValidator.exe" if vulkan_sdk else "glslangValidator"
+        glslang = _find_glslang_validator()
         build_dir = str(self._project_root / "cmake-build-debug")
 
         configure_cmd = [

@@ -101,7 +101,7 @@ concept ValidPipelineDataModel = requires {
 };
 
 struct pipeline_arguments {
-        std::weak_ptr<index_pool> index_pool;
+        std::weak_ptr<ray::index_pool> index_pool;
         VkFormat swapchain_format;
         glm::uvec2 resolution;
         glm::u32 render_order = 0;

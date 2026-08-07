@@ -19,8 +19,9 @@ https://www.youtube.com/watch?v=7Cc08CGDKNY
 
 ## Build:
 
-Get submodules libs:
-- git submodule update --init --recursive
+* Get submodules libs: ` git submodule update --init --recursive `
+* Get CMake (>= v4.1) and Ninja (>= v1.13)
+* Get Vulkan SDK
 
 CMake options:
 * RAY_ENABLE_PACKAGING=1/(0) - Enable distributable package generation via CPack.
@@ -32,15 +33,24 @@ CMake options:
 * RAY_GPU_PROFILE_IMPL=("tracy") - GPU profiler implementation
 
 Debug build:
-* cmake --build cmake-build-debug -G Ninja -DRAY_DEBUG_NO_OPT=1 -DGLSLANG_VALIDATOR="{VULKAN_SDK}/Bin/glslangValidator.exe"
 
-VULKAN_SDK env variables path needed or GLSLANG_VALIDATOR explicitly.
+    cmake -B cmake-build-debug -G Ninja -DRAY_DEBUG_NO_OPT=1
+    cmake --build cmake-build-debug
 
 Release Package build:
-* cmake --build cmake-build-package -G Ninja -DRAY_DEBUG_NO_OPT=0 -DRAY_ENABLE_PACKAGING=1 -DGLSLANG_VALIDATOR="{VulkanSDK_Path}/Bin/glslangValidator.exe"
-* cpack --build cmake-build-package
 
-[Originally tested on Windows MinGW64_posix v13.0 with CMake 4.1.2]
+    cmake -B cmake-build-package -G Ninja -DRAY_DEBUG_NO_OPT=0 -DRAY_ENABLE_PACKAGING=1
+    cmake --build cmake-build-package
+    cpack --config cmake-build-package/CPackConfig.cmake
+
+Shader compiler lookup:
+`glslangValidator` is located automatically via PATH, so no extra option is needed
+when the Vulkan SDK is on PATH. Set it explicitly only if that lookup fails:
+* Windows: `-DGLSLANG_VALIDATOR="%VULKAN_SDK%/Bin/glslangValidator.exe"`
+* Linux Ubuntu: `-DGLSLANG_VALIDATOR="${VULKAN_SDK}/bin/glslangValidator"`
+
+`Tested on Windows 11 | MinGW64_posix v13.0 with CMake 4.1.2, Ninja 1.13.2`
+`Tested on Linux Ubuntu 22.04 LTS | g++ v15.2.0 with CMake 4.1.2, Ninja 1.13.2`
 
 ## Notes:
 Design:
@@ -54,8 +64,7 @@ Known perf hits:
 
 ## Launch Flags:
 
-Use -config="default.toml" to define the launch mode.
-
+* **-config="default.toml"** to define the launch config.
 * **-headless** - server working without window launching
 * **-remote_control** - enable TCP client, that connecting to remote control server over custom JSON protocol. Server target: client_renderer.remote_control_addr in config. remote_control enables to control the client over JSON TCP, for executing remote input, screenshot, call tick etc.
 * **-tickless** - allowed to do tick only by external command.
