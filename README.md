@@ -17,7 +17,10 @@ https://www.youtube.com/watch?v=UNCNp1tBqKY
 https://www.youtube.com/watch?v=7Cc08CGDKNY  
 
 
-## Build:
+## Setup:
+
+### Test scene render result:
+![Test scene render result](raypath_vault/test_frame_example.png)
 
 Get submodules libs:
 - git submodule update --init --recursive
